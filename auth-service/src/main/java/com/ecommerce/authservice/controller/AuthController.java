@@ -18,6 +18,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/auth")
+@CrossOrigin(origins = "*")
 public class AuthController {
     
     private final AuthServiceInterface authService; // Interface reference for dependency injection
@@ -30,7 +31,12 @@ public class AuthController {
     public ResponseEntity<?> login(@RequestBody AuthRequestDto authRequest) {
         try {
             String token = authService.authenticate(authRequest);
+
+            User userDtl = authService.findUserByUsername(authRequest.getUsername());
             Map<String, String> response = new HashMap<>();
+
+            response.put("userid", userDtl.getId().toString());
+            response.put("username", authRequest.getUsername());
             response.put("token", token);
             response.put("message", "Authentication successful");
             return ResponseEntity.ok(response);

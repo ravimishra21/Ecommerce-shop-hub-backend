@@ -28,7 +28,7 @@ public class InventoryController {
 
     private final InventoryService inventoryService; 
 
-    @PostMapping("/create")
+    @PostMapping("/createInventory")
     @Operation(summary = "Create inventory for a product", description = "Create inventory record for a new product")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Inventory created successfully",
@@ -42,7 +42,7 @@ public class InventoryController {
         return ResponseEntity.status(HttpStatus.CREATED).body(createdInventory);
     }
 
-    @GetMapping("/getInventoryById/{id}")
+    @GetMapping("/getInventoryById/{id}")    
     @Operation(summary = "Get inventory by ID", description = "Retrieve inventory information using its unique identifier")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Inventory found successfully",
@@ -55,7 +55,7 @@ public class InventoryController {
         return ResponseEntity.ok(inventory);
     }
 
-    @GetMapping("/product/{productId}")
+    @GetMapping("/product/{productId}")   
     @Operation(summary = "Get inventory by product ID", description = "Retrieve inventory information for a specific product")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Inventory found successfully",
@@ -104,7 +104,7 @@ public class InventoryController {
         return ResponseEntity.ok(outOfStockItems);
     }
 
-    @GetMapping("/products")
+    @GetMapping("/products")  
     @Operation(summary = "Get inventory by product IDs", description = "Retrieve inventory information for multiple products")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Inventory retrieved successfully",
@@ -114,17 +114,17 @@ public class InventoryController {
         log.info("GET request to fetch inventory for products: {}", productIds);
         List<InventoryDto> inventory = inventoryService.getInventoryByProductIds(productIds);
         return ResponseEntity.ok(inventory);
-    }
+    }  
 
-    @PutMapping("updateInventory/{id}")
+    @PutMapping("updateInventory/{id}")   
     @Operation(summary = "Update inventory", description = "Update inventory information by providing the inventory ID and new data")
-    @ApiResponses(value = {
+    @ApiResponses(value = {  
             @ApiResponse(responseCode = "200", description = "Inventory updated successfully",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = InventoryDto.class))),
             @ApiResponse(responseCode = "400", description = "Invalid input data"),
             @ApiResponse(responseCode = "404", description = "Inventory not found")
     })
-    public ResponseEntity<InventoryDto> updateInventory(
+    public ResponseEntity<InventoryDto> updateInventory( 
             @Parameter(description = "Inventory ID to update", required = true) @PathVariable Long id,
             @Valid @RequestBody InventoryDto inventoryDto) {
         log.info("PUT request to update inventory with id: {}", id);
@@ -132,7 +132,7 @@ public class InventoryController {
         return ResponseEntity.ok(updatedInventory);
     }
  
-    @PutMapping("/product/{productId}/stock")
+    @PutMapping("/product/{productId}/stock")  
     @Operation(summary = "Update stock quantity", description = "Update the available stock quantity for a product")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Stock updated successfully",
@@ -147,13 +147,13 @@ public class InventoryController {
         return ResponseEntity.ok(updatedInventory);
     }
 
-    @PutMapping("/product/{productId}/reserve")
+    @PutMapping("/product/{productId}/reserve")   
     @Operation(summary = "Reserve stock", description = "Reserve a specific quantity of stock for a product")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Stock reserved successfully",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = InventoryDto.class))),
             @ApiResponse(responseCode = "400", description = "Insufficient stock"),
-            @ApiResponse(responseCode = "404", description = "Inventory not found")
+            @ApiResponse(responseCode = "404", description = "Inventory not found right now ")
     })
     public ResponseEntity<InventoryDto> reserveStock(
             @Parameter(description = "Product ID", required = true) @PathVariable Long productId,

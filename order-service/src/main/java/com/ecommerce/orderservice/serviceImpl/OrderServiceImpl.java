@@ -8,6 +8,15 @@ import com.ecommerce.orderservice.exception.OrderNotFoundException;
 import com.ecommerce.orderservice.repository.OrderItemRepository;
 import com.ecommerce.orderservice.repository.OrderRepository;
 import com.ecommerce.orderservice.service.OrderService;
+import com.ecommerce.orderservice.entity.Payment;
+import com.ecommerce.orderservice.enums.PaymentMethod;
+import com.ecommerce.orderservice.enums.PaymentProvider;
+import com.ecommerce.orderservice.enums.PaymentStatus;
+import com.ecommerce.orderservice.repository.PaymentRepository;
+import com.ecommerce.orderservice.enums.RefundStatus;
+
+
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -26,7 +35,11 @@ import java.util.stream.Collectors;
 public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
+
     private final OrderItemRepository orderItemRepository;
+
+    private final PaymentRepository paymentRepository;
+
 
     @Override
     public OrderDto createOrder(OrderDto orderDto) {
@@ -34,6 +47,19 @@ public class OrderServiceImpl implements OrderService {
         
         Order order = new Order();
         BeanUtils.copyProperties(orderDto, order);
+
+        order.setNotes(orderDto.getNotes());
+        order.setStatus(Order.OrderStatus.PENDING);
+        order.setTotalAmount(orderDto.getTotalAmount());
+        order.setShippingFullname(orderDto.getShippingFullname());
+        order.setShippingPhone(orderDto.getShippingPhone());
+        order.setShippingPincode(orderDto.getShippingPincode());
+        order.setShippingHouseNo(orderDto.getShippingHouseNo());
+        order.setShippingArea(orderDto.getShippingArea());
+        order.setShippingLandmark(orderDto.getShippingLandmark());
+        order.setShippingCity(orderDto.getShippingCity());
+        order.setShippingState(orderDto.getShippingState());
+        order.setShippingCountry(orderDto.getShippingCountry());
         
         // Generate unique order number if not provided
         if (order.getOrderNumber() == null) {
@@ -45,23 +71,47 @@ public class OrderServiceImpl implements OrderService {
             order.setTotalAmount(BigDecimal.ZERO);
         }
         
-        Order savedOrder = orderRepository.save(order);
-        
-        // Save order items if provided
+        // Create and set order items before saving (to use cascade)
         if (orderDto.getOrderItems() != null && !orderDto.getOrderItems().isEmpty()) {
             List<OrderItem> orderItems = orderDto.getOrderItems().stream()
                     .map(itemDto -> {
                         OrderItem item = new OrderItem();
-                        BeanUtils.copyProperties(itemDto, item);
-                        item.setOrder(savedOrder);
+                        // Exclude id, orderId, createdAt, updatedAt when copying to avoid detached entity issues
+                        BeanUtils.copyProperties(itemDto, item, "id", "orderId", "createdAt", "updatedAt");
+                        item.setOrder(order);
                         return item;
                     })
                     .collect(Collectors.toList());
-            
-            orderItemRepository.saveAll(orderItems);
-            savedOrder.setOrderItems(orderItems);
+           System.out.println("W2 orderItems: " + orderItems.toString()  );  
+            order.setOrderItems(orderItems);
         }
-        
+
+         // Save order (cascade will handle order items)
+         Order savedOrder = orderRepository.save(order);
+         System.out.println("W3 savedOrder: " + savedOrder);
+
+        Payment payment = new Payment();
+        payment.setOrder(savedOrder);
+        payment.setUserId(orderDto.getUserId());
+        payment.setAmount(orderDto.getTotalAmount());
+     //   payment.setPaymentMethod(orderDto.getPaymentMethod());
+    //    payment.setPaymentProvider(orderDto.getPaymentProvider());
+    payment.setPaymentMethod(PaymentMethod.COD);
+        payment.setPaymentProvider(PaymentProvider.CASH);
+        payment.setPaymentStatus(PaymentStatus.PENDING);
+        payment.setPaymentReference("PAY-" + System.currentTimeMillis());
+        payment.setCreatedAt(LocalDateTime.now());
+        payment.setUpdatedAt(LocalDateTime.now());
+        payment.setTransactionId("TRX-" + System.currentTimeMillis());
+        payment.setGatewayPaymentId("GATEWAY-PAY-" + System.currentTimeMillis());
+        payment.setGatewayOrderId("GATEWAY-ORDER-" + System.currentTimeMillis());
+        payment.setPaymentTime(LocalDateTime.now());
+        payment.setFailureReason("No failure reason");
+        payment.setRefundStatus(RefundStatus.NOT_APPLICABLE);
+        payment.setRefundedAmount(BigDecimal.ZERO);
+        System.out.println("W4 payment: " + payment);
+        paymentRepository.save(payment);
+       
         return convertToDto(savedOrder);
     }
 
@@ -162,7 +212,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public void deleteOrder(Long id) {
+    public void deleteOrder(Long id) {  
         log.info("Deleting order with id: {}", id);
         if (!orderRepository.existsById(id)) {
             throw new OrderNotFoundException("Order not found with id: " + id);
@@ -170,22 +220,22 @@ public class OrderServiceImpl implements OrderService {
         orderRepository.deleteById(id);
     }
 
-    @Override
-    public OrderDto createOrderFromCart(Long userId, String shippingAddress, String billingAddress, String notes) {
-        log.info("Creating order from cart for user: {}", userId);
+    // @Override
+    // public OrderDto createOrderFromCart(Long userId, String shippingAddress, String billingAddress, String notes) {
+    //     log.info("Creating order from cart for user: {}", userId);
         
-        // This would typically integrate with cart service to get cart items
-        // For now, we'll create a basic order structure
-        OrderDto orderDto = new OrderDto();
-        orderDto.setUserId(userId);
-        orderDto.setShippingAddress(shippingAddress);
-        orderDto.setBillingAddress(billingAddress);
-        orderDto.setNotes(notes);
-        orderDto.setStatus(Order.OrderStatus.PENDING);
-        orderDto.setTotalAmount(BigDecimal.ZERO);
+    //     // This would typically integrate with cart service to get cart items
+    //     // For now, we'll create a basic order structure
+    //     OrderDto orderDto = new OrderDto();
+    //     orderDto.setUserId(userId);
+    //     orderDto.setShippingAddress(shippingAddress);
+    //     orderDto.setBillingAddress(billingAddress);
+    //     orderDto.setNotes(notes);
+    //     orderDto.setStatus(Order.OrderStatus.PENDING);
+    //     orderDto.setTotalAmount(BigDecimal.ZERO);
         
-        return createOrder(orderDto);
-    }
+    //     return createOrder(orderDto);
+    // }
 
     private OrderDto convertToDto(Order order) {
         OrderDto orderDto = new OrderDto();

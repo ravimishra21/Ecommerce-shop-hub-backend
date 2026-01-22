@@ -10,40 +10,52 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
 import java.util.List;
+import com.ecommerce.cartservice.service.CartService;
+
 
 @RestController
 @RequestMapping("/api/cart")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "http://localhost:8080")
 public class CartController {
 
-    private final CartRepository cartRepository;
-    private final ProductClient productClient;
+    @Autowired
+    private CartRepository cartRepository;
+
+    @Autowired
+    private ProductClient productClient;
+
+    @Autowired
+    private CartService cartService;
 
     
-    @PostMapping("/addToCart")
+    @PostMapping("/add/addToCart")  
     public ResponseEntity<Cart> addToCart(@RequestParam Long userId,
-                                          @RequestParam Long productId,
-                                          @RequestParam(defaultValue = "1") Integer quantity) {
-        if (quantity == null || quantity <= 0) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
+                                          @RequestParam Long productId
+                                        ) {
+        // Check if the product is already in the cart for the given user
+        Optional<Cart> existingCart = cartRepository.findByUserIdAndProductId(userId, productId);
 
-        Cart existing = cartRepository.findByUserIdAndProductId(userId, productId);
-        if (existing != null) {
-            existing.setQuantity(existing.getQuantity() + quantity);
-            Cart updated = cartRepository.save(existing);
-            return ResponseEntity.ok(updated);
-        }
+        if (existingCart.isPresent()) {
+            // If the product already exists in the cart, return a message indicating it's updated
+            Cart updatedCart = existingCart.get();
+            // Here you can update the quantity if needed, for now, we just return a message
+        
+            return ResponseEntity.status(HttpStatus.OK).body(updatedCart);
+       
+        } else  {
 
         Cart newCart = new Cart();
-        newCart.setUserId(userId);
-        newCart.setProductId(productId);
-        newCart.setQuantity(quantity);
+        newCart.setUserId(userId); 
+        newCart.setProductId(productId); 
+         newCart.setQuantity(1);
         Cart created = cartRepository.save(newCart);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
+
+        }
     }
 
     @GetMapping("/findCartByCartId/{cartId}")
@@ -57,6 +69,7 @@ public class CartController {
     @GetMapping("/findAllCartOfSpecificUser/{userId}")
     public ResponseEntity<List<CartDto>> findAllCartOfSpecificUser(@PathVariable Long userId) {
         List<Cart> carts = cartRepository.findByUserId(userId);
+     
         List<CartDto> result = carts.stream().map(cart -> {
             ProductDto product = productClient.getProductById(cart.getProductId());
             CartDto dto = new CartDto();
@@ -80,6 +93,8 @@ public class CartController {
         return ResponseEntity.ok(result);
     }
 
+
+
     @PutMapping("/updateCart/{cartId}")
     public ResponseEntity<Cart> updateCart(@PathVariable Long cartId, @Valid @RequestBody Cart cart) {
         return cartRepository.findById(cartId)
@@ -101,4 +116,26 @@ public class CartController {
         }
         return ResponseEntity.notFound().build();
     }
-}
+
+ @GetMapping("/totalNumberOfAllCartOfSpecificUser/{userId}")
+    public int totalNumberOfAllCartOfSpecificUser(@PathVariable Long userId) {
+        List<Cart> carts = cartRepository.findByUserId(userId);
+     
+        return carts.size();
+    } 
+
+
+      // Update Cart Quantity
+      @PutMapping("/updateCartQuantity/{cartId}")
+      public ResponseEntity<Cart> updateCartQuantity(@PathVariable Long cartId, @RequestParam int quantity) {
+          Cart updatedCart = cartService.updateCartQuantity(cartId, quantity);
+  
+          if (updatedCart != null) {
+              return ResponseEntity.ok(updatedCart);
+          } else {
+              return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+          }
+      }
+   
+
+}  

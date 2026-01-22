@@ -41,7 +41,7 @@ public class ProductController {
         return ResponseEntity.ok(products);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/getProductById/{id}")
     @Operation(summary = "Get product by ID", description = "Retrieve a specific product using its unique identifier")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Product found successfully",
@@ -55,7 +55,8 @@ public class ProductController {
     }
 
     @GetMapping("/category/{category}")
-    @Operation(summary = "Get products by category", description = "Retrieve all products that belong to a specific category")
+    @Operation(summary = "Get products by category", 
+    description = "Retrieve all products that belong to a specific category")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Products retrieved successfully",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ProductDto.class)))

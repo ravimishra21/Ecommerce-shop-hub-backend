@@ -37,4 +37,22 @@ public class OrderItemDto {
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+
+    @Override
+public String toString() {
+    return "OrderItemDto{" +
+           "id=" + id +
+           ", orderId=" + orderId +
+           ", productId=" + productId +
+           ", productName='" + productName + '\'' +
+           ", quantity=" + quantity +
+           ", unitPrice=" + unitPrice +
+           ", totalPrice=" + totalPrice +
+           ", createdAt=" + createdAt +
+           ", updatedAt=" + updatedAt +
+           '}';
+}
+
+
+
 }

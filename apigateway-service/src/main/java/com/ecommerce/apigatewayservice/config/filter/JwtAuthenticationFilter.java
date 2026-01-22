@@ -15,7 +15,7 @@ import com.ecommerce.apigatewayservice.config.util.JwtUtil;
 import reactor.core.publisher.Mono;
 import java.util.List;
 
-@Component
+@Component 
 public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
     private final JwtUtil jwtUtil;
@@ -46,13 +46,10 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
         }
       
         String token = authorization.substring(7);
-      
         try {
-
             Claims claims = jwtUtil.validateToken(token);
             String username = claims.getSubject(); 
             List<String> roles = jwtUtil.getRolesFromToken(token);
-
             String path = request.getPath().value();    // http://localhost:8080/api/products/addProduct
             if (path.equals("/api/products/addProduct") || path.startsWith("/api/products/addProduct/") 
             || path.equals("/api/products/admin")
@@ -71,35 +68,38 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
             || path.equals("/api/inventory/product/") || path.startsWith("/api/inventory/product/")
             || path.equals("/api/inventory/updateInventory/") || path.startsWith("/api/inventory/updateInventory/")
 
-
  
-            ) {
+            ) {  
               
                 boolean isAdmin = roles.stream().anyMatch(r -> r.equalsIgnoreCase("ADMIN") || r.equalsIgnoreCase("ROLE_ADMIN"));
                         if (!isAdmin) {
                     return unauthorized(exchange.getResponse());
                     // return forbidden(exchange.getResponse());
-                }
-            }
+                }  
+            }  
 
             // Require USER role for all cart service endpoints
-            if (path.startsWith("/api/cart/")) {  
+            if ( path.equals("/api/cart/add/") || path.startsWith("/api/cart/add/")
+            || path.equals("/api/cart/totalNumberOfAllCartOfSpecificUser/") || path.startsWith("/api/cart/totalNumberOfAllCartOfSpecificUser/")
+            || path.equals("/api/cart/updateCartQuantity/") || path.startsWith("/api/cart/updateCartQuantity/")
+            || path.equals("/api/order/createOrderFromCart/") || path.startsWith("/api/order/createOrderFromCart/")
+        
+        ) {  
                 boolean isUser = roles.stream()
                         .anyMatch(r -> r.equalsIgnoreCase("USER") || r.equalsIgnoreCase("ROLE_USER"));
                 if (!isUser) {
                     return forbidden(exchange.getResponse());
                 }
-            } 
+            }     
 
             ServerHttpRequest mutatedRequest = request.mutate()
                     .header("X-User-Name", username != null ? username : "")
-                    .build();
-
+                    .build();  
             return chain.filter(exchange.mutate().request(mutatedRequest).build());
         } catch (Exception ex) {
-            return unauthorized(exchange.getResponse());
-        }
-    }
+             return unauthorized(exchange.getResponse());
+        } 
+    }     
   
     private Mono<Void> unauthorized(ServerHttpResponse response) {
         response.setStatusCode(HttpStatus.UNAUTHORIZED);
@@ -109,10 +109,10 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     private Mono<Void> forbidden(ServerHttpResponse response) {
         response.setStatusCode(HttpStatus.FORBIDDEN);
         return response.setComplete();
-    }
+    } 
 
     @Override
     public int getOrder() {
         return -1; // Ensure this runs early
     }
-}
+}               

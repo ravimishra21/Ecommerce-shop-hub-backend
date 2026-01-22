@@ -47,7 +47,6 @@ public class JwtUtil {
         if (token == null || token.isBlank()) {
             throw new IllegalArgumentException("JWT token is blank");
         }
-        System.out.println("P2");
         return Jwts.parser()
                 .verifyWith(getSigningKey())
                 .build()
@@ -56,7 +55,6 @@ public class JwtUtil {
     }
 
     public List<String> getRolesFromToken(String token) {
-        System.out.println("P1");
         Claims claims = validateToken(token);
         Object rolesClaim = claims.get("roles");
         if (rolesClaim == null) {

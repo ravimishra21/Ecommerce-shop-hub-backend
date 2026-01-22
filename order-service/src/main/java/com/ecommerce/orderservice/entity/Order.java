@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -47,13 +48,41 @@ public class Order {
     @Column(precision = 10, scale = 2)
     private BigDecimal shippingAmount = BigDecimal.ZERO;
 
-    @NotBlank(message = "shippingAddress is required")
-    @Column(nullable = false, length = 1000)
-    private String shippingAddress;
+    @NotBlank(message = "shippingFullname is required")
+    @Column(length = 500)
+    private String shippingFullname;
 
-    @NotBlank(message = "billingAddress is required")
-    @Column(nullable = false, length = 1000)
-    private String billingAddress;
+    @NotBlank(message = "shippingPhone is required")
+    @Column(length = 500)
+    private String shippingPhone;
+
+    @NotBlank(message = "shippingPincode is required")
+    @Column(length = 6)
+    private String shippingPincode;
+
+    @NotBlank(message = "shippingHouseNo is required")
+    @Column(length = 500)
+    private String shippingHouseNo;
+
+    @NotBlank(message = "shippingArea is required")
+    @Column(length = 500)
+    private String shippingArea;
+
+    @NotBlank(message = "shippingLandmark is required")
+    @Column(length = 500)
+    private String shippingLandmark;
+
+    @NotBlank(message = "shippingCity is required")
+    @Column(length = 500)
+    private String shippingCity;
+
+    @NotBlank(message = "shippingState is required")
+    @Column(length = 500)
+    private String shippingState;
+
+    @NotBlank(message = "shippingCountry is required")
+    @Column(length = 500)
+    private String shippingCountry;
 
     @Column(length = 500)
     private String notes;
@@ -64,7 +93,9 @@ public class Order {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    // @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY , orphanRemoval = true)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
     private List<OrderItem> orderItems;
 
     @PrePersist
@@ -90,4 +121,8 @@ public class Order {
         CANCELLED,
         RETURNED
     }
+
+
+
+    
 }

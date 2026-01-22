@@ -28,9 +28,10 @@ public class Cart {
     @Column(nullable = false)
     private Long productId;
 
-    @NotNull(message = "quantity is required")
-    @Positive(message = "quantity must be positive")
-    @Column(nullable = false)
+    // @NotNull(message = "quantity is required")
+    // @Positive(message = "quantity must be positive")
+    // @Column(nullable = false)
+    @Column(name="quantity")
     private Integer quantity;
 
     @Column(name = "created_at")

@@ -32,5 +32,5 @@ public interface OrderService {
 
     void deleteOrder(Long id);
 
-    OrderDto createOrderFromCart(Long userId, String shippingAddress, String billingAddress, String notes);
+ //   OrderDto createOrderFromCart(Long userId, String shippingAddress, String billingAddress, String notes);
 }

@@ -119,7 +119,7 @@ public class AuthService implements AuthServiceInterface {
         UserDetails principal = new org.springframework.security.core.userdetails.User(
                 user.getUsername(),
                 user.getPassword(),
-                Set.of(new SimpleGrantedAuthority(userRole.getName()))
+                Set.of(new SimpleGrantedAuthority(userRole.getName()))      
         );
 
         String accessToken = jwtUtils.generateAccessToken(principal);

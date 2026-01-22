@@ -17,12 +17,11 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/orders")
+@RequestMapping("/api/order")
 @RequiredArgsConstructor
 @Slf4j
 @CrossOrigin(origins = "*")
@@ -31,36 +30,19 @@ public class OrderController {
 
     private final OrderService orderService;
 
-    @PostMapping("/create")
+    @PostMapping("/createOrderFromCart")
     @Operation(summary = "Create a new order", description = "Create a new order with order items")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Order created successfully",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = OrderDto.class))),
             @ApiResponse(responseCode = "400", description = "Invalid input data")
     })
-    public ResponseEntity<OrderDto> createOrder(@Valid @RequestBody OrderDto orderDto) {
+    public ResponseEntity<OrderDto> createOrderFromCart(@Valid @RequestBody OrderDto orderDto) {
         log.info("POST request to create new order for user: {}", orderDto.getUserId());
+        System.out.println("R1 orderDto: " + orderDto.toString());      
         OrderDto createdOrder = orderService.createOrder(orderDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdOrder);
     }
-
-    @PostMapping("/create-from-cart")
-    @Operation(summary = "Create order from cart", description = "Create a new order from user's cart items")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "201", description = "Order created successfully",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = OrderDto.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid input data")
-    })
-    public ResponseEntity<OrderDto> createOrderFromCart(
-            @Parameter(description = "User ID", required = true) @RequestParam Long userId,
-            @Parameter(description = "Shipping address", required = true) @RequestParam String shippingAddress,
-            @Parameter(description = "Billing address", required = true) @RequestParam String billingAddress,
-            @Parameter(description = "Order notes") @RequestParam(required = false) String notes) {
-        log.info("POST request to create order from cart for user: {}", userId);
-        OrderDto createdOrder = orderService.createOrderFromCart(userId, shippingAddress, billingAddress, notes);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdOrder);
-    }
-
 
     @GetMapping("/getOrderById/{id}")
     @Operation(summary = "Get order by ID", description = "Retrieve a specific order using its unique identifier")
@@ -152,7 +134,7 @@ public class OrderController {
         return ResponseEntity.ok(orders);
     }
 
-    @GetMapping("/user/{userId}/date-range")
+    @GetMapping("/user/{userId}/date-range")  
     @Operation(summary = "Get orders by user ID and date range", description = "Retrieve orders for a specific user within a specified date range")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Orders retrieved successfully",
@@ -167,22 +149,22 @@ public class OrderController {
         return ResponseEntity.ok(orders);
     }
 
-    @PutMapping("/updateOrderStatus/{id}/status")
+    @PutMapping("/updateOrderStatus/{id}/status")         
     @Operation(summary = "Update order status", description = "Update the status of an existing order")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Order status updated successfully",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = OrderDto.class))),
             @ApiResponse(responseCode = "404", description = "Order not found")
     })
-    public ResponseEntity<OrderDto> updateOrderStatus(
+    public ResponseEntity<OrderDto> updateOrderStatus(  
             @Parameter(description = "Order ID", required = true) @PathVariable Long id,
             @Parameter(description = "New order status", required = true) @RequestParam Order.OrderStatus status) {
         log.info("PUT request to update order status for id: {} to {}", id, status);
         OrderDto updatedOrder = orderService.updateOrderStatus(id, status);
-        return ResponseEntity.ok(updatedOrder);
+        return ResponseEntity.ok(updatedOrder);     
     }
 
-    @PutMapping("/updateOrder/{id}")
+    @PutMapping("/updateOrder/{id}") 
     @Operation(summary = "Update an existing order", description = "Update order information by providing the order ID and new data")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Order updated successfully",
@@ -192,9 +174,9 @@ public class OrderController {
     })
     public ResponseEntity<OrderDto> updateOrder(
             @Parameter(description = "Order ID to update", required = true) @PathVariable Long id,
-            @Valid @RequestBody OrderDto orderDto) {
+            @Valid @RequestBody OrderDto orderDto) { 
         log.info("PUT request to update order with id: {}", id);
-        OrderDto updatedOrder = orderService.updateOrder(id, orderDto);
+        OrderDto updatedOrder = orderService.updateOrder(id, orderDto);       
         return ResponseEntity.ok(updatedOrder);
     }
 
@@ -207,6 +189,6 @@ public class OrderController {
     public ResponseEntity<Void> deleteOrder(@Parameter(description = "Order ID to delete", required = true) @PathVariable Long id) {
         log.info("DELETE request to delete order with id: {}", id);
         orderService.deleteOrder(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.noContent().build();        
     }
 }
